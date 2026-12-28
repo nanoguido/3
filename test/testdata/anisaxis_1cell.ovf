@@ -1,0 +1,31 @@
+# OOMMF OVF 2.0
+# Segment count: 1
+# Begin: Segment
+# Begin: Header
+# Title: uniform anisotropy axis (0.6, 0, 0.8)
+# meshtype: rectangular
+# meshunit: m
+# xmin: 0
+# ymin: 0
+# zmin: 0
+# xmax: 6.4e-08
+# ymax: 3.2e-08
+# zmax: 8e-09
+# valuedim: 3
+# valuelabels: u_x u_y u_z
+# valueunits: 1 1 1
+# Desc: Total simulation time:  0  s
+# xbase: 3.2e-08
+# ybase: 1.6e-08
+# zbase: 4e-09
+# xnodes: 1
+# ynodes: 1
+# znodes: 1
+# xstepsize: 6.4e-08
+# ystepsize: 3.2e-08
+# zstepsize: 8e-09
+# End: Header
+# Begin: Data Text
+0.6 0 0.8
+# End: Data Text
+# End: Segment

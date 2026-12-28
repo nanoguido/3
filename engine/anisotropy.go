@@ -38,8 +38,10 @@ func addUniaxialAnisotropyFrom(dst *data.Slice, M magnetization, Msat, Ku1, Ku2 
 		defer ku1.Recycle()
 		ku2 := Ku2.MSlice()
 		defer ku2.Recycle()
-		u := AnisU.MSlice()
-		defer u.Recycle()
+		u, r := uniaxialAnisAxis(AnisU)
+		if r {
+			defer u.Recycle()
+		}
 
 		cuda.AddUniaxialAnisotropy2(dst, M.Buffer(), ms, ku1, ku2, u)
 	}

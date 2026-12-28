@@ -1,0 +1,3 @@
+# Cylinder: constant radius 25 nm; columns: z (m), R (m)
+-40e-9 25e-9
+40e-9 25e-9
