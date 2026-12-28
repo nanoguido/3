@@ -55,6 +55,9 @@ func AddExchangeField(dst *data.Slice) {
 	switch {
 	case !inter && !bulk:
 		cuda.AddExchange(dst, M.Buffer(), lex2.Gpu(), ms, regions.Gpu(), M.Mesh())
+	case inter && !bulk && DindAlongNormal:
+		Refer("mulkers2017")
+		cuda.AddDMICurvilinear(dst, M.Buffer(), normalGpu("ext_DindAlongNormal"), lex2.Gpu(), din2.Gpu(), ms, regions.Gpu(), M.Mesh(), OpenBC) // dmi+exchange
 	case inter && !bulk:
 		Refer("mulkers2017")
 		cuda.AddDMI(dst, M.Buffer(), lex2.Gpu(), din2.Gpu(), ms, regions.Gpu(), M.Mesh(), OpenBC) // dmi+exchange

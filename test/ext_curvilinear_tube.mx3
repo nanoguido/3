@@ -1,6 +1,6 @@
 /*
 	Test anisotropy normal to a curved surface (ext_ProfileTube,
-	ext_AnisUNormalToProfile, ext_AnisUNormalToGeom).
+	ext_NormalFromProfile, ext_NormalFromGeom, ext_AnisUAlongNormal).
 	Cylinder: the normal is (cos φ, sin φ, 0), so for m = x
 	E_anis = -Ku1 V <cos²φ> = -Ku1 V / 2, and for m = z, E_anis = 0.
 	Hourglass: the normal estimated from the voxelized geometry must give
@@ -12,37 +12,38 @@ SetCellSize(1e-9, 1e-9, 1e-9)
 Msat  = 400e3
 Aex   = 10e-12
 Ku1   = 1e6
+ext_AnisUAlongNormal = true
 
 // cylinder
-SetGeom(ext_ProfileTube("ext_anisnormal_cylinder.txt", 6e-9))
+SetGeom(ext_ProfileTube("ext_curvilinear_cylinder.txt", 6e-9))
 V := geom.Average() * 56e-9 * 56e-9 * 80e-9
-ext_AnisUNormalToProfile("ext_anisnormal_cylinder.txt")
+ext_NormalFromProfile("ext_curvilinear_cylinder.txt")
 
 m = uniform(1, 0, 0)
 expect("cylinder, m=x: E/(-KV)", E_anis.Get()/(-1e6*V), 0.5, 1e-3)
 m = uniform(0, 0, 1)
 expect("cylinder, m=z: E/(-KV)", E_anis.Get()/(-1e6*V), 0, 1e-6)
-expect("<ux>", ext_anisU_cell.Average()[0], 0, 1e-6)
-expect("<uz>", ext_anisU_cell.Average()[2], 0, 1e-6)
+expect("<ux>", ext_normal.Average()[0], 0, 1e-6)
+expect("<uz>", ext_normal.Average()[2], 0, 1e-6)
 
-ext_AnisUNormalToGeom(3e-9)
+ext_NormalFromGeom(3e-9)
 m = uniform(1, 0, 0)
 expect("cylinder, geometry normal, m=x: E/(-KV)", E_anis.Get()/(-1e6*V), 0.5, 2e-3)
 
 // hourglass (neck of 6 nm)
-SetGeom(ext_ProfileTube("ext_anisnormal_hourglass.txt", 6e-9))
+SetGeom(ext_ProfileTube("ext_curvilinear_hourglass.txt", 6e-9))
 m = uniform(1, 0.5, 0.7)
 
-ext_AnisUNormalToProfile("ext_anisnormal_hourglass.txt")
+ext_NormalFromProfile("ext_curvilinear_hourglass.txt")
 Eprofile := E_anis.Get()
-ext_AnisUNormalToGeom(3e-9)
+ext_NormalFromGeom(3e-9)
 Egeom := E_anis.Get()
 print("hourglass E_anis analytic:", Eprofile, "geometry:", Egeom)
 expect("hourglass, geometry/analytic", Egeom/Eprofile, 1, 5e-3)
 
 // the z component of the normal (R'(z)) must be there
 m = uniform(0, 0, 1)
-ext_AnisUNormalToProfile("ext_anisnormal_hourglass.txt")
+ext_NormalFromProfile("ext_curvilinear_hourglass.txt")
 Vh := geom.Average() * 56e-9 * 56e-9 * 80e-9
 // expected <R'²/(1+R'²)> over the voxelized shell, computed from the exact tanh profile
 expect("hourglass, m=z: E/(-KV) = <nz²>", E_anis.Get()/(-1e6*Vh), 0.031735, 1e-3)
