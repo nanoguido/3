@@ -1,0 +1,38 @@
+/*
+	Test uniaxial anisotropy along a per-cell normal (ext_NormalFromFile,
+	ext_AnisUAlongNormal). A normal equal to anisU must give the same energy
+	as anisU, and while ext_AnisUAlongNormal is set, anisU must be ignored.
+*/
+
+SetGridSize(32, 16, 4)
+SetCellSize(2e-9, 2e-9, 2e-9)
+
+Msat  = 800e3
+Aex   = 13e-12
+Ku1   = 5e5
+Ku2   = 1e5
+m     = uniform(1, 0.3, -0.5)
+
+// reference: region-wise axis
+anisU = vector(0.6, 0, 0.8)
+E0 := E_anis.Get()
+
+// same axis as per-cell normal (one-cell file, resampled to the mesh)
+ext_NormalFromFile("testdata/normal_1cell.ovf")
+expect("normal x", ext_normal.Average()[0], 0.6, 1e-6)
+ext_AnisUAlongNormal = true
+expect("E_anis along normal == anisU", E_anis.Get(), E0, abs(E0)*1e-6)
+
+// anisU is ignored
+anisU = vector(1, 0, 0)
+expect("anisU ignored", E_anis.Get(), E0, abs(E0)*1e-6)
+
+// back to anisU
+ext_AnisUAlongNormal = false
+anisU = vector(0.6, 0, 0.8)
+expect("anisU again", E_anis.Get(), E0, abs(E0)*1e-6)
+
+// m along the normal
+m = ext_NormalConfig()
+expect("m along normal", m.Average()[0], 0.6, 1e-6)
+expect("m along normal", m.Average()[2], 0.8, 1e-6)
