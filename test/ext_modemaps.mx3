@@ -1,0 +1,46 @@
+/*
+	Test on-the-fly mode maps (running DFT of m).
+	A macrospin precessing in B_ext = 1 T (no damping, no demag) must show
+	a peak at the Larmor frequency GammaLL*B/2π, with amplitude sqrt(2)*sin(theta),
+	phase 0 for mx and -π/2 for my, and a small amplitude far from resonance.
+*/
+
+setgridsize(1, 1, 1)
+setcellsize(5e-9, 5e-9, 5e-9)
+
+Msat = 800e3
+Aex = 13e-12
+alpha = 0
+EnableDemag = false
+B_ext = vector(0, 0, 1)
+m = uniform(0.1, 0, 1)
+
+df := 0.25e9
+ext_ModeMaps(m, 20e9, 36e9, df)
+expect("count", ext_ModeMapsCount(), 65, 0)
+
+T := 2e-9
+run(T)
+
+fL := GammaLL * 1 / (2 * pi)
+best := 0.0
+ibest := 0
+for i := 0; i < ext_ModeMapsCount(); i++ {
+	a := ext_ModeMapAmplitude(i)
+	if a > best {
+		best = a
+		ibest = i
+	}
+}
+print("Larmor frequency:", fL, "peak at", ext_ModeMapFreq(ibest), "amplitude", best)
+expect("peak frequency", ext_ModeMapFreq(ibest), fL, df)
+
+sinth := 0.1 / sqrt(1.01)
+expect("peak amplitude", best, sqrt(2)*sinth, 0.003)
+expect("phase mx", ext_ModeMapPhase(ibest, 0), 0, 0.05)
+expect("phase my", ext_ModeMapPhase(ibest, 1), -pi/2, 0.05)
+expect("off-resonance ratio", ext_ModeMapAmplitude(0)/best, 0, 0.05)
+
+ext_SaveModeMaps()
+ext_ClearModeMaps()
+expect("cleared", ext_ModeMapsCount(), 0, 0)

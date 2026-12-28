@@ -98,6 +98,7 @@ func SetMesh(Nx, Ny, Nz int, cellSizeX, cellSizeY, cellSizeZ float64, pbcx, pbcy
 			B_ext.RemoveExtraTerms()
 			J.RemoveExtraTerms()
 			removeNormal()
+			removeModeMaps()
 
 			B_therm.noise.Free()
 			B_therm.noise = nil
