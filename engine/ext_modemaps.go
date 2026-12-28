@@ -173,7 +173,7 @@ func modeMapsStep() {
 	// restart the trapezoid from the current state without accumulating.
 	modeMaps.stale = false
 	modeMaps.tPrev = Time
-	modeMaps.dqPrev, dq = dq, modeMaps.dqPrev
+	data.Copy(modeMaps.dqPrev, dq)
 	cuda.Recycle(dq)
 }
 
