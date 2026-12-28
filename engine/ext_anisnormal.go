@@ -20,8 +20,8 @@ import (
 )
 
 var (
-	anisUCell     *data.Slice // per-cell anisotropy axis on GPU, nil: use anisU
-	anisUCellDesc string
+	anisUCell      *data.Slice // per-cell anisotropy axis on GPU, nil: use anisU
+	anisUCellDesc  string
 	Ext_AnisU_cell = NewVectorField("ext_anisU_cell", "", "Uniaxial anisotropy axis in use (per cell)", GetAnisUCell)
 )
 
