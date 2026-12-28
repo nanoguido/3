@@ -39,9 +39,9 @@ var modeMaps struct {
 var ModeMapsSubtractStatic = true
 
 func init() {
-	DeclFunc("ext_ModeMaps", ModeMaps, "ext_ModeMaps(q, fmin, fmax, df): (re)start on-the-fly Fourier transform of quantity q (e.g. m) at frequencies fmin, fmin+df, ..., fmax (Hz), starting at the current time")
+	DeclFunc("ext_ModeMaps", ModeMaps, "ext_ModeMaps(q, fmin, fmax, df): (re)start on-the-fly Fourier transform of quantity q (e.g. m) at frequencies fmin, fmin+df, ..., fmax (Hz), starting at the current time t0. Kernel exp(-iωt): Re += δq cos(ω(t-t0)) dt, Im -= δq sin(ω(t-t0)) dt (trapezoidal rule), normalized by 2/T")
 	DeclFunc("ext_ModeMapsAdd", ModeMapsAdd, "Add a frequency (Hz) to the mode maps (uses m if ext_ModeMaps was not called). Only before accumulation has started")
-	DeclFunc("ext_SaveModeMaps", SaveModeMaps, "Save real and imaginary part of the mode maps as modemap_f<GHz>_re/_im")
+	DeclFunc("ext_SaveModeMaps", SaveModeMaps, "Save real and imaginary part of the mode maps as modemap_f<GHz>_re/_im (e.g. modemap_f5.2500GHz_re.ovf), normalized so that δq = a cos(ω(t-t0)+φ) gives re + i im = a exp(iφ)")
 	DeclFunc("ext_ClearModeMaps", ClearModeMaps, "Stop accumulating mode maps and free their GPU memory")
 	DeclFunc("ext_ModeMapsCount", func() int { return len(modeMaps.freqs) }, "Number of mode map frequencies")
 	DeclFunc("ext_ModeMapFreq", ModeMapFreq, "Frequency (Hz) of mode map i")

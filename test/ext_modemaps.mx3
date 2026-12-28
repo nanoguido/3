@@ -19,8 +19,8 @@ df := 0.25e9
 ext_ModeMaps(m, 20e9, 36e9, df)
 expect("count", ext_ModeMapsCount(), 65, 0)
 
-T := 2e-9
-run(T)
+tRun := 2e-9
+run(tRun)
 
 fL := GammaLL * 1 / (2 * pi)
 best := 0.0
@@ -39,6 +39,7 @@ sinth := 0.1 / sqrt(1.01)
 expect("peak amplitude", best, sqrt(2)*sinth, 0.003)
 expect("phase mx", ext_ModeMapPhase(ibest, 0), 0, 0.05)
 expect("phase my", ext_ModeMapPhase(ibest, 1), -pi/2, 0.05)
+print("phases:", ext_ModeMapPhase(ibest, 0), ext_ModeMapPhase(ibest, 1), "off-resonance ratio:", ext_ModeMapAmplitude(0)/best)
 expect("off-resonance ratio", ext_ModeMapAmplitude(0)/best, 0, 0.05)
 
 ext_SaveModeMaps()
