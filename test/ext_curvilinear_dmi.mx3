@@ -1,0 +1,77 @@
+/*
+	Test interfacial DMI with respect to a per-cell normal (ext_DindAlongNormal).
+	1) With the normal along z it must reproduce Dind exactly, in 2D and 3D,
+	   with free edges and an inter-region interface.
+	2) A disk whose normal points along x must relax to the same energy as
+	   the same disk with normal z (rotational invariance).
+	3) Without damping the total energy of a curved tube is conserved.
+*/
+
+SetCellSize(1e-9, 1e-9, 1e-9)
+Msat  = 1.1e6
+Aex   = 1.6e-11
+Dind  = 2.8e-3
+Ku1   = 1.2e6
+anisU = vector(0, 0, 1)
+EnableDemag = false
+
+// 1) normal = z reproduces Dind, 2D and 3D
+for nz:=1; nz<=4; nz+=3 {
+	SetGridSize(64, 64, nz)
+	SetGeom(Circle(56e-9))
+	DefRegion(1, XRange(0, inf))
+	Dind.SetRegion(1, 2.0e-3)
+	m = RandomMagSeed(1)
+	ext_NormalFromFile("testdata/normal_z_1cell.ovf")
+
+	ext_DindAlongNormal = false
+	Eref := E_exch.Get()
+	B0 := B_exch.Average()
+	ext_DindAlongNormal = true
+	B1 := B_exch.Average()
+	expect("E_exch, normal z", E_exch.Get(), Eref, abs(Eref)*1e-5)
+	expect("<Bx>, normal z", B1[0], B0[0], 1e-5)
+	expect("<By>, normal z", B1[1], B0[1], 1e-5)
+	expect("<Bz>, normal z", B1[2], B0[2], 1e-5)
+	Dind.SetRegion(1, 2.8e-3)
+}
+
+// 2) rotational invariance: disk with normal z, then with normal x
+ext_DindAlongNormal = false
+SetGridSize(48, 48, 1)
+SetGeom(Circle(44e-9))
+m = uniform(0, 0, 1)
+relax()
+Ez := E_total.Get()
+
+SetGridSize(1, 48, 48)
+SetGeom(Circle(44e-9).RotY(pi/2))
+ext_NormalFromFile("testdata/normal_x_1cell.ovf")
+ext_DindAlongNormal = true
+ext_AnisUAlongNormal = true
+m = uniform(1, 0, 0)
+relax()
+Ex := E_total.Get()
+print("relaxed disk energy, normal z:", Ez, "normal x:", Ex)
+expect("rotated disk", Ex/Ez, 1, 1e-4)
+
+// 3) energy conservation on a curved tube
+SetGridSize(56, 56, 80)
+SetGeom(ext_ProfileTube("ext_curvilinear_hourglass.txt", 6e-9))
+ext_NormalFromProfile("ext_curvilinear_hourglass.txt")
+Ku1 = 5.8e5
+m = RandomMagSeed(2)
+alpha = 1
+run(20e-12) // smooth the random state a bit
+
+E0 := E_total.Get()
+alpha = 1
+run(50e-12)
+DeltaDamped := E_total.Get() - E0
+
+E0 = E_total.Get()
+alpha = 0
+run(50e-12)
+DeltaUndamped := E_total.Get() - E0
+print("tube, DeltaE damped:", DeltaDamped, "undamped:", DeltaUndamped)
+expect("relative energy non-conservation", abs(DeltaUndamped/DeltaDamped), 0, 1e-3)

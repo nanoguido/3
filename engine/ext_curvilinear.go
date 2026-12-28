@@ -6,7 +6,12 @@ package engine
 // Region-wise parameters (max. 256 regions) cannot describe an anisotropy
 // axis that follows a curved film. ext_normal holds one unit vector per cell,
 // set from a radius profile R(z), from the geometry or from a file. With
-// ext_AnisUAlongNormal the uniaxial anisotropy axis follows n.
+// ext_AnisUAlongNormal the uniaxial anisotropy axis follows n, and with
+// ext_DindAlongNormal the interfacial DMI uses n instead of the z axis:
+//
+//	E_DMI = Dind [ m_n (∇·m) - (m·∇) m_n ],  m_n = m·n
+//
+// See Kravchuk et al., PRB 94, 144402 (2016).
 
 import (
 	"math"
@@ -23,6 +28,7 @@ var (
 	normal           *data.Slice // per-cell unit normal on GPU, nil if not set
 	normalDesc       string
 	AnisUAlongNormal = false
+	DindAlongNormal  = false
 	Ext_Normal       = NewVectorField("ext_normal", "", "Surface normal per cell (ext_Normal...)", GetNormal)
 )
 
@@ -37,6 +43,7 @@ func init() {
 	DeclFunc("ext_NormalFromFile", ext_NormalFromFile, "Sets ext_normal from an OVF vector file")
 	DeclFunc("ext_NormalConfig", ext_NormalConfig, "Magnetization along ext_normal, e.g. m = ext_NormalConfig()")
 	DeclVar("ext_AnisUAlongNormal", &AnisUAlongNormal, "Uniaxial anisotropy axis along ext_normal instead of anisU (default=false)")
+	DeclVar("ext_DindAlongNormal", &DindAlongNormal, "Interfacial DMI (Dind) with respect to ext_normal instead of the z axis (default=false)")
 }
 
 // Normal on GPU, fatal if not set.
