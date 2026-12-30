@@ -65,10 +65,19 @@ func init() {
 		"cells (default=false), for currents that cross the staircase of a curved film")
 }
 
-// Host copy of ext_normal and helpers for mask construction.
+// Host copy of ext_normal, set to zero outside the geometry (ext_NormalFromProfile
+// defines the normal in every cell): currents flow only in the magnet.
 func tangentSetup(user string) (N [3]int, n [3][]float32) {
 	N = Mesh().Size()
 	h := normalGpu(user).HostCopy().Host()
+	if g := geometry.Gpu(); !g.IsNil() {
+		geom := g.HostCopy().Host()[0]
+		for i, v := range geom {
+			if v == 0 {
+				h[X][i], h[Y][i], h[Z][i] = 0, 0, 0
+			}
+		}
+	}
 	return N, [3][]float32{h[X], h[Y], h[Z]}
 }
 
