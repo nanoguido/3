@@ -65,6 +65,7 @@ func SetLLTorque(dst *data.Slice) {
 
 // Adds the current spin transfer torque to dst
 func AddSTTorque(dst *data.Slice) {
+	addSpinOrbitTorque(dst) // ext_Jhm, see ext_tangentcurrent.go
 	if J.isZero() {
 		return
 	}
@@ -88,7 +89,11 @@ func AddSTTorque(dst *data.Slice) {
 		defer xi.Recycle()
 		pol := Pol.MSlice()
 		defer pol.Recycle()
-		cuda.AddZhangLiTorque(dst, M.Buffer(), msat, j, alpha, xi, pol, Mesh())
+		if ZhangLiOneSided {
+			cuda.AddZhangLiTorqueOneSided(dst, M.Buffer(), msat, j, alpha, xi, pol, Mesh())
+		} else {
+			cuda.AddZhangLiTorque(dst, M.Buffer(), msat, j, alpha, xi, pol, Mesh())
+		}
 	}
 	if !DisableSlonczewskiTorque && !FixedLayer.isZero() {
 		msat := Msat.MSlice()

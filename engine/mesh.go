@@ -97,6 +97,7 @@ func SetMesh(Nx, Ny, Nz int, cellSizeX, cellSizeY, cellSizeZ float64, pbcx, pbcy
 			// up to the user to add them again
 			B_ext.RemoveExtraTerms()
 			J.RemoveExtraTerms()
+			Jhm.RemoveExtraTerms()
 			removeNormal()
 			removeModeMaps()
 
