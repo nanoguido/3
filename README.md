@@ -23,6 +23,13 @@ ext_DindAlongNormal  = true                   // E = Dind [ m_n (div m) - (m.gra
 m = ext_NormalConfig()                        // m along n
 mn := Dot(m, ext_normal)                      // m.n, e.g. to locate a skyrmion
 
+J.Add(ext_TangentDir(vector(0,0,1)), 1e12)    // current along the film: projection of z onto the tangent plane
+ext_TubeCurrent(2e-3)                         // 2 mA along a tube, conserved: j = I/(2 pi rho d) (z + R'(z) rho_hat)
+B_ext.Add(ext_TubeOerstedMask(), 2e-3)        // its Oersted field
+ext_ZhangLiOneSided = true                    // Zhang-Li derivatives without the staircase artefacts at the surface
+ext_ThetaSH = 0.1                             // spin-orbit torque from a heavy-metal underlayer (on the -n side):
+ext_Jhm.Add(ext_TangentDir(vector(0,0,1)), 1e11) // polarization n x j per cell; flat film: = FixedLayer recipe
+
 ext_ModeMaps(m, 0.5e9, 20e9, 0.05e9)          // per-cell Fourier amplitude at fmin:df:fmax, accumulated on the GPU
 run(20e-9)
 ext_SaveModeMaps()                            // modemap_f<GHz>_re.ovf / _im.ovf

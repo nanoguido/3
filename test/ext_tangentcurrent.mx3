@@ -1,0 +1,69 @@
+/*
+	Test currents along curved films and the curvilinear spin-orbit torque
+	(ext_TangentDir, ext_TubeCurrentMask, ext_Jhm, ext_ThetaSH).
+	1. Flat film: ext_Jhm = (j, 0, 0) gives the same torque as J = (0, 0, j),
+	   FixedLayer = (0, 1, 0), Pol = θ_SH.
+	2. Cylinder: the tangent of z is z itself, in the magnet only.
+	3. Hourglass: the tube current carries 1 A through every z plane and is
+	   tangent to the surface (j·n = 0).
+	4. Cylinder with m = n: the damping-like SOT has magnitude ħ θ j/(2 e d Ms)
+	   in every cell.
+*/
+
+// 1. flat film
+SetGridSize(64, 32, 1)
+SetCellSize(2e-9, 2e-9, 1e-9)
+Msat  = 600e3
+Aex   = 10e-12
+alpha = 0.3
+m = RandomMagSeed(1)
+
+ext_ThetaSH = 0.1
+ext_Jhm = vector(1e11, 0, 0)
+ta := STTorque.Average()
+tma := MaxTorque.Get()
+ext_Jhm = vector(0, 0, 0)
+
+Pol = 0.1
+FixedLayer = vector(0, 1, 0)
+J = vector(0, 0, 1e11)
+tb := STTorque.Average()
+print("flat film STTorque ext_Jhm:", ta, " FixedLayer recipe:", tb)
+expect("flat: ext_Jhm vs FixedLayer, x", ta[0], tb[0], 1e-6*tma)
+expect("flat: ext_Jhm vs FixedLayer, y", ta[1], tb[1], 1e-6*tma)
+expect("flat: ext_Jhm vs FixedLayer, z", ta[2], tb[2], 1e-6*tma)
+J = vector(0, 0, 0)
+FixedLayer = vector(0, 0, 0)
+Pol = 1
+
+// 2. cylinder
+SetGridSize(56, 56, 80)
+SetCellSize(1e-9, 1e-9, 1e-9)
+SetGeom(ext_ProfileTube("ext_curvilinear_cylinder.txt", 6e-9))
+ext_NormalFromProfile("ext_curvilinear_cylinder.txt")
+J.Add(ext_TangentDir(vector(0, 0, 1)), 1)
+expect("cylinder: <tz> over the magnet", J.Average()[2]/geom.Average(), 1, 1e-6)
+expect("cylinder: <tx>", J.Average()[0], 0, 1e-6)
+J.RemoveExtraTerms()
+
+// 3. hourglass: Σ jz dV = I Lz
+SetGeom(ext_ProfileTube("ext_curvilinear_hourglass.txt", 6e-9))
+ext_NormalFromProfile("ext_curvilinear_hourglass.txt")
+J.Add(ext_TubeCurrentMask(), 1)
+expect("hourglass: axial current per plane (A)", J.Average()[2]*56e-9*56e-9, 1, 1e-4)
+jn := Dot(J, ext_normal)
+jz := J.Comp(2)
+expect("hourglass: <(j·n)²>/<jz²>", Mul(jn, jn).Average()/Mul(jz, jz).Average(), 0, 1e-8)
+J.RemoveExtraTerms()
+
+// 4. curvilinear SOT on the cylinder, m = n: σ = n × z ⟂ m, |τ| = ħθj/(2edMs)/sqrt(1+α²)
+SetGeom(ext_ProfileTube("ext_curvilinear_cylinder.txt", 6e-9))
+ext_NormalFromProfile("ext_curvilinear_cylinder.txt")
+m = ext_NormalConfig()
+FreeLayerThickness = 6e-9
+ext_ThetaSH = 0.1
+ext_Jhm.Add(ext_TangentDir(vector(0, 0, 1)), 1e11)
+a := 1.05457173e-34 * 0.1 * 1e11 / (2 * 1.60217646e-19 * 6e-9 * 600e3) / sqrt(1 + 0.3*0.3)
+tt := Dot(STTorque, STTorque)
+expect("cylinder SOT: <|τ|²>/a² over the magnet", tt.Average()/geom.Average()/(a*a), 1, 1e-4)
+expect("cylinder SOT: τ·m", Dot(STTorque, m).Average()/a, 0, 1e-5)
