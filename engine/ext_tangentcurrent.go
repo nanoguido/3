@@ -41,10 +41,10 @@ import (
 )
 
 var (
-	Jhm              = NewExcitation("ext_Jhm", "A/m2", "Charge current density in the heavy-metal layer under the film, drives the spin-orbit torque (see ext_ThetaSH)")
-	ThetaSH          = NewScalarParam("ext_ThetaSH", "", "Spin Hall angle of the heavy-metal layer for ext_Jhm")
-	ZhangLiOneSided  = false
-	tangentMinTz     = 0.05 // ext_TubeCurrentMask: no current where the film is nearly perpendicular to z
+	Jhm             = NewExcitation("ext_Jhm", "A/m2", "Charge current density in the heavy-metal layer under the film, drives the spin-orbit torque (see ext_ThetaSH)")
+	ThetaSH         = NewScalarParam("ext_ThetaSH", "", "Spin Hall angle of the heavy-metal layer for ext_Jhm")
+	ZhangLiOneSided = false
+	tangentMinTz    = 0.05 // ext_TubeCurrentMask: no current where the film is nearly perpendicular to z
 )
 
 func init() {
