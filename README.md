@@ -8,6 +8,29 @@ Paper on the design and verification of MuMax3: <http://scitation.aip.org/conten
 
 <!-- [![Build Status](https://travis-ci.org/mumax/3.svg?branch=master)](https://travis-ci.org/mumax/3) -->
 
+## This fork: curvilinear magnetism and FMR mode maps
+
+This fork ([nanoguido/3](https://github.com/nanoguido/3), branch `curvilinear-fmr`) adds a per-cell surface normal,
+so that the uniaxial anisotropy and the interfacial DMI can follow a curved film, and an on-the-fly Fourier transform
+for FMR mode maps. All additions live in `engine/ext_*.go` and are tested in `test/ext_*.mx3`.
+
+```go
+SetGeom(ext_ProfileTube("profile.txt", 4e-9))  // tube along z, outer radius R(z) from a file (z, R in m)
+ext_NormalFromProfile("profile.txt")          // per-cell normal of the tube; or ext_NormalFromGeom(sigma) for any
+                                              // shape, or ext_NormalFromFile("n.ovf")
+ext_AnisUAlongNormal = true                   // Ku1/Ku2 axis = local normal n
+ext_DindAlongNormal  = true                   // E = Dind [ m_n (div m) - (m.grad) m_n ], m_n = m.n (curvilinear DMI)
+m = ext_NormalConfig()                        // m along n
+mn := Dot(m, ext_normal)                      // m.n, e.g. to locate a skyrmion
+
+ext_ModeMaps(m, 0.5e9, 20e9, 0.05e9)          // per-cell Fourier amplitude at fmin:df:fmax, accumulated on the GPU
+run(20e-9)
+ext_SaveModeMaps()                            // modemap_f<GHz>_re.ovf / _im.ovf
+```
+
+Tutorials (installation, the FMR standard problem, the theory of curved films, skyrmions on tubes) and the Python
+analysis package are in [mag-tools](https://github.com/nanoguido/micromagnetism-tools/tree/main/tutorials).
+
 ## Downloads and documentation
 
 👉 Pre-compiled binaries, examples, and documentation are available on the [mumax³ homepage](https://mumax.github.io).
