@@ -25,13 +25,13 @@ mx := m.average()[0]
 my := m.average()[1]
 mz := m.average()[2]
 
-b1 := B1.average()
-b2 := B2.average()
+kb1 := B1.average()
+kb2 := B2.average()
 
-e1 := b1 * (mx*mx*exx.average() + my*my*eyy.average() + mz*mz*ezz.average())
-e2 := 2 * b2 * (mx*my*exy.average() + mx*mz*exz.average() + my*mz*eyz.average())
-ref := e1 + e2
+en1 := kb1 * (mx*mx*exx.average() + my*my*eyy.average() + mz*mz*ezz.average())
+en2 := 2 * kb2 * (mx*my*exy.average() + mx*mz*exz.average() + my*mz*eyz.average())
+enref := en1 + en2
 
-edens := Edens_mel.average()
+endens := Edens_mel.average()
 
-expect("Edens_mel/ref", edens/ref, 1.0, 1e-5)
+expect("Edens_mel/ref", endens/enref, 1.0, 1e-5)
