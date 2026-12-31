@@ -145,7 +145,9 @@ func AddMagnetoelasticEnergyDensity(dst *data.Slice) {
 		Exx, Eyy, Ezz,
 		Exy, Exz, Eyz,
 		zeromel, b2, ms)
-	cuda.AddDotProduct(dst, -1./1., buf, Mf)
+	// The shear energy B2 Σ_{i≠j} m_i m_j ε_ij is quadratic in m, like the B1 part,
+	// so its density is also -1/2 B_mel·M (the factor -1 counted it twice).
+	cuda.AddDotProduct(dst, -1./2., buf, Mf)
 }
 
 // Returns magneto-ell energy in joules.
