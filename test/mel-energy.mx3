@@ -1,0 +1,37 @@
+/*
+	Test magnetoelastic energy density, including the shear (B2) part.
+	Expected behavior: Equation 35 in https://doi.org/10.12688/openreseurope.13302.1,
+	ε_mel = B1 Σ_i m_i² ε_ii + B2 Σ_{i≠j} m_i m_j ε_ij  (tensor strain).
+*/
+setgridsize(1, 1, 1)
+setcellsize(0.5e-9, 1e-9, 2e-9)
+
+Msat = 1e6
+B1 = rand() * 1e6
+B2 = rand() * 1e6
+
+enabledemag = false
+
+m = uniform(rand(), rand(), rand())
+
+exx = rand() * 1e-3
+eyy = rand() * 1e-3
+ezz = rand() * 1e-3
+exy = rand() * 1e-3
+exz = rand() * 1e-3
+eyz = rand() * 1e-3
+
+mx := m.average()[0]
+my := m.average()[1]
+mz := m.average()[2]
+
+b1 := B1.average()
+b2 := B2.average()
+
+e1 := b1 * (mx*mx*exx.average() + my*my*eyy.average() + mz*mz*ezz.average())
+e2 := 2 * b2 * (mx*my*exy.average() + mx*mz*exz.average() + my*mz*eyz.average())
+ref := e1 + e2
+
+edens := Edens_mel.average()
+
+expect("Edens_mel/ref", edens/ref, 1.0, 1e-5)
