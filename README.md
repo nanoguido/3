@@ -28,6 +28,23 @@ run(20e-9)
 ext_SaveModeMaps()                            // modemap_f<GHz>_re.ovf / _im.ovf
 ```
 
+Curved films from a height field z = h(x, y) (branch `curved-surfaces`): bumps, dimples, corrugations, tilted
+planes or any surface sampled on a grid. The thickness is measured along the local normal.
+
+```go
+h := ext_HeightGaussian(20e-9, 10e-9, 0, 0)    // h0 exp(-r²/2w²); also ext_HeightSine(h0, λ, dir),
+                                              // ext_HeightPlane(h0, sx, sy), ext_HeightFromFile("h.txt" or "h.ovf"),
+                                              // and sums: h.Add(ext_HeightPlane(-5e-9, 0, 0))
+SetGeom(ext_ProfileHeight(h, 3e-9))           // all points within t/2 of the surface, along the normal
+ext_NormalFromHeight(h)                       // normal at the closest surface point of each cell
+SetGeom(Ellipsoid(2*R+t, 2*R+t, 2*R+t).Sub(Ellipsoid(2*R-t, 2*R-t, 2*R-t)))
+ext_NormalFromSphere(0, 0, 0)                 // spherical shells: radial normal
+```
+
+Staircase note: on oblique films of cubic cells, exchange bonds across the steps are missing, so gradient energies
+are low by about 32 %/N_t (N_t = cells through the film thickness); with DMI, use `OpenBC = true` on staircased
+films (the default ghost cells use the grid face normal). Benchmarks G1–G3 in mag-tools.
+
 Tutorials (installation, the FMR standard problem, the theory of curved films, skyrmions on tubes) and the Python
 analysis package are in [mag-tools](https://github.com/nanoguido/micromagnetism-tools/tree/main/tutorials).
 
