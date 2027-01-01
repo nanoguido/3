@@ -10,7 +10,7 @@ import (
 // Add effective field of interfacial Dzyaloshinskii-Moriya interaction on a
 // curved film to Beff (Tesla), with per-cell unit normal n instead of the z axis.
 // See dmicurvilinear.cu
-func AddDMICurvilinear(Beff *data.Slice, m *data.Slice, n *data.Slice, Aex, Dex SymmLUT, Msat MSlice, regions *Bytes, mesh *data.Mesh, OpenBC bool) {
+func AddDMICurvilinear(Beff *data.Slice, m *data.Slice, n *data.Slice, Aex, Dex SymmLUT, Msat MSlice, regions *Bytes, vol *data.Slice, mesh *data.Mesh, OpenBC bool) {
 	cellsize := mesh.CellSize()
 	N := Beff.Size()
 	util.Argument(m.Size() == N && n.Size() == N)
@@ -24,6 +24,6 @@ func AddDMICurvilinear(Beff *data.Slice, m *data.Slice, n *data.Slice, Aex, Dex 
 		m.DevPtr(X), m.DevPtr(Y), m.DevPtr(Z),
 		n.DevPtr(X), n.DevPtr(Y), n.DevPtr(Z),
 		Msat.DevPtr(0), Msat.Mul(0),
-		unsafe.Pointer(Aex), unsafe.Pointer(Dex), regions.Ptr,
+		unsafe.Pointer(Aex), unsafe.Pointer(Dex), regions.Ptr, vol.DevPtr(0),
 		float32(cellsize[X]), float32(cellsize[Y]), float32(cellsize[Z]), N[X], N[Y], N[Z], mesh.PBC_code(), openBC, cfg)
 }

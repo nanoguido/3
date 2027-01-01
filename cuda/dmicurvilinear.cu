@@ -26,6 +26,7 @@ adddmicurvilinear(float* __restrict__ Hx, float* __restrict__ Hy, float* __restr
                   float* __restrict__ nx, float* __restrict__ ny, float* __restrict__ nz,
                   float* __restrict__ Ms_, float Ms_mul,
                   float* __restrict__ aLUT2d, float* __restrict__ dLUT2d, uint8_t* __restrict__ regions,
+                  float* __restrict__ vol,
                   float cx, float cy, float cz, int Nx, int Ny, int Nz, uint8_t PBC, uint8_t OpenBC) {
 
     int ix = blockIdx.x * blockDim.x + threadIdx.x;
@@ -76,6 +77,8 @@ adddmicurvilinear(float* __restrict__ Hx, float* __restrict__ Hy, float* __restr
             float A1 = aLUT2d[symidx(r0, r1)];  // inter-region Aex
             float D1 = dLUT2d[symidx(r0, r1)];  // inter-region Dex
 
+            float f = is0(m1)? 1.0f: bondfactor(vol, I, j); // EdgeSmooth bond factor
+
             if (is0(m1) && OpenBC) {
                 continue; // do nothing at an open boundary
             }
@@ -85,10 +88,10 @@ adddmicurvilinear(float* __restrict__ Hx, float* __restrict__ Hy, float* __restr
                 m1 = m0 + (cs * 0.5f*D1/A1) * cross(cross(nu, n0), m0);
                 n1 = n0;
             }
-            h += (2.0f*A1/(cs*cs)) * (m1 - m0); // exchange
+            h += (f*2.0f*A1/(cs*cs)) * (m1 - m0); // exchange
             // central differences: 2D ∇(m·n) - 2D n (∇·m), this neighbor's part
             float m1c = (c==0)? m1.x: ((c==1)? m1.y: m1.z);
-            h += (float(s)*D1/cs) * (dot(m1, n1) * e - m1c * n0);
+            h += (f*float(s)*D1/cs) * (dot(m1, n1) * e - m1c * n0);
         }
     }
 

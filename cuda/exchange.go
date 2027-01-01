@@ -11,9 +11,10 @@ import (
 //	m: normalized magnetization
 //	B: effective field in Tesla
 //	Aex: exchange stiffness
+//	vol: cell volume fractions used to weight the bonds (see exchange.h), or nil
 //
 // see exchange.cu
-func AddExchange(B, m *data.Slice, Aex SymmLUT, Msat MSlice, regions *Bytes, mesh *data.Mesh) {
+func AddExchange(B, m *data.Slice, Aex SymmLUT, Msat MSlice, regions *Bytes, vol *data.Slice, mesh *data.Mesh) {
 	c := mesh.CellSize()
 	wx := float32(2 / (c[X] * c[X]))
 	wy := float32(2 / (c[Y] * c[Y]))
@@ -24,7 +25,7 @@ func AddExchange(B, m *data.Slice, Aex SymmLUT, Msat MSlice, regions *Bytes, mes
 	k_addexchange_async(B.DevPtr(X), B.DevPtr(Y), B.DevPtr(Z),
 		m.DevPtr(X), m.DevPtr(Y), m.DevPtr(Z),
 		Msat.DevPtr(0), Msat.Mul(0),
-		unsafe.Pointer(Aex), regions.Ptr,
+		unsafe.Pointer(Aex), regions.Ptr, vol.DevPtr(0),
 		wx, wy, wz, N[X], N[Y], N[Z], pbc, cfg)
 }
 

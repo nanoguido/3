@@ -10,6 +10,7 @@ addexchange(float* __restrict__ Bx, float* __restrict__ By, float* __restrict__ 
             float* __restrict__ mx, float* __restrict__ my, float* __restrict__ mz,
             float* __restrict__ Ms_, float Ms_mul,
             float* __restrict__ aLUT2d, uint8_t* __restrict__ regions,
+            float* __restrict__ vol,
             float wx, float wy, float wz, int Nx, int Ny, int Nz, uint8_t PBC) {
 
     int ix = blockIdx.x * blockDim.x + threadIdx.x;
@@ -35,33 +36,36 @@ addexchange(float* __restrict__ Bx, float* __restrict__ By, float* __restrict__ 
     float3 m_; // neighbor mag
     float a__; // inter-cell exchange stiffness
 
+    // A missing neighbor is replaced by m0 and does not contribute, so the
+    // EdgeSmooth bond factor can be applied unconditionally.
+
     // left neighbor
     i_  = idx(lclampx(ix-1), iy, iz);           // clamps or wraps index according to PBC
     m_  = make_float3(mx[i_], my[i_], mz[i_]);  // load m
     m_  = ( is0(m_)? m0: m_ );                  // replace missing non-boundary neighbor
     a__ = aLUT2d[symidx(r0, regions[i_])];
-    B += wx * a__ *(m_ - m0);
+    B += (wx * a__ * bondfactor(vol, I, i_)) * (m_ - m0);
 
     // right neighbor
     i_  = idx(hclampx(ix+1), iy, iz);
     m_  = make_float3(mx[i_], my[i_], mz[i_]);
     m_  = ( is0(m_)? m0: m_ );
     a__ = aLUT2d[symidx(r0, regions[i_])];
-    B += wx * a__ *(m_ - m0);
+    B += (wx * a__ * bondfactor(vol, I, i_)) * (m_ - m0);
 
     // back neighbor
     i_  = idx(ix, lclampy(iy-1), iz);
     m_  = make_float3(mx[i_], my[i_], mz[i_]);
     m_  = ( is0(m_)? m0: m_ );
     a__ = aLUT2d[symidx(r0, regions[i_])];
-    B += wy * a__ *(m_ - m0);
+    B += (wy * a__ * bondfactor(vol, I, i_)) * (m_ - m0);
 
     // front neighbor
     i_  = idx(ix, hclampy(iy+1), iz);
     m_  = make_float3(mx[i_], my[i_], mz[i_]);
     m_  = ( is0(m_)? m0: m_ );
     a__ = aLUT2d[symidx(r0, regions[i_])];
-    B += wy * a__ *(m_ - m0);
+    B += (wy * a__ * bondfactor(vol, I, i_)) * (m_ - m0);
 
     // only take vertical derivative for 3D sim
     if (Nz != 1) {
@@ -70,14 +74,14 @@ addexchange(float* __restrict__ Bx, float* __restrict__ By, float* __restrict__ 
         m_  = make_float3(mx[i_], my[i_], mz[i_]);
         m_  = ( is0(m_)? m0: m_ );
         a__ = aLUT2d[symidx(r0, regions[i_])];
-        B += wz * a__ *(m_ - m0);
+        B += (wz * a__ * bondfactor(vol, I, i_)) * (m_ - m0);
 
         // top neighbor
         i_  = idx(ix, iy, hclampz(iz+1));
         m_  = make_float3(mx[i_], my[i_], mz[i_]);
         m_  = ( is0(m_)? m0: m_ );
         a__ = aLUT2d[symidx(r0, regions[i_])];
-        B += wz * a__ *(m_ - m0);
+        B += (wz * a__ * bondfactor(vol, I, i_)) * (m_ - m0);
     }
 
     float invMs = inv_Msat(Ms_, Ms_mul, I);

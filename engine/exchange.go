@@ -52,17 +52,18 @@ func AddExchangeField(dst *data.Slice) {
 	bulk := !Dbulk.isZero()
 	ms := Msat.MSlice()
 	defer ms.Recycle()
+	vol := bondVolume()
 	switch {
 	case !inter && !bulk:
-		cuda.AddExchange(dst, M.Buffer(), lex2.Gpu(), ms, regions.Gpu(), M.Mesh())
+		cuda.AddExchange(dst, M.Buffer(), lex2.Gpu(), ms, regions.Gpu(), vol, M.Mesh())
 	case inter && !bulk && DindAlongNormal:
 		Refer("mulkers2017")
-		cuda.AddDMICurvilinear(dst, M.Buffer(), normalGpu("ext_DindAlongNormal"), lex2.Gpu(), din2.Gpu(), ms, regions.Gpu(), M.Mesh(), OpenBC) // dmi+exchange
+		cuda.AddDMICurvilinear(dst, M.Buffer(), normalGpu("ext_DindAlongNormal"), lex2.Gpu(), din2.Gpu(), ms, regions.Gpu(), vol, M.Mesh(), OpenBC) // dmi+exchange
 	case inter && !bulk:
 		Refer("mulkers2017")
-		cuda.AddDMI(dst, M.Buffer(), lex2.Gpu(), din2.Gpu(), ms, regions.Gpu(), M.Mesh(), OpenBC) // dmi+exchange
+		cuda.AddDMI(dst, M.Buffer(), lex2.Gpu(), din2.Gpu(), ms, regions.Gpu(), vol, M.Mesh(), OpenBC) // dmi+exchange
 	case bulk && !inter:
-		cuda.AddDMIBulk(dst, M.Buffer(), lex2.Gpu(), dbulk2.Gpu(), ms, regions.Gpu(), M.Mesh(), OpenBC) // dmi+exchange
+		cuda.AddDMIBulk(dst, M.Buffer(), lex2.Gpu(), dbulk2.Gpu(), ms, regions.Gpu(), vol, M.Mesh(), OpenBC) // dmi+exchange
 		// TODO: add ScaleInterDbulk and InterDbulk
 	case inter && bulk:
 		util.Fatal("Cannot have interfacial-induced DMI and bulk DMI at the same time")

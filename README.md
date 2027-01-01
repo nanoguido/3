@@ -20,6 +20,8 @@ ext_NormalFromProfile("profile.txt")          // per-cell normal of the tube; or
                                               // shape, or ext_NormalFromFile("n.ovf")
 ext_AnisUAlongNormal = true                   // Ku1/Ku2 axis = local normal n
 ext_DindAlongNormal  = true                   // E = Dind [ m_n (div m) - (m.grad) m_n ], m_n = m.n (curvilinear DMI)
+ext_EdgeSmoothBonds  = true                   // with EdgeSmooth: exchange/DMI bond i-j weighted by min(vol_i, vol_j),
+                                              // so B_exch is the exact gradient of E_exch (relax converges at edge cells)
 m = ext_NormalConfig()                        // m along n
 mn := Dot(m, ext_normal)                      // m.n, e.g. to locate a skyrmion
 
