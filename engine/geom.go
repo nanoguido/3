@@ -148,6 +148,7 @@ func InitGeomFromOVF(fname string) {
 
 	//copy data into geometry array
 	data.Copy(geometry.buffer, geomSlice)
+	invalidateStaircase()
 
 	//make a makeshift function to represent imported geometry
 	isInterpd := false
@@ -240,6 +241,7 @@ func (geometry *geom) setGeom(s Shape) {
 	}
 
 	data.Copy(geometry.buffer, V)
+	invalidateStaircase()
 
 	cleanMagnetization(host)
 }

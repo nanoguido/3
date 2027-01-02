@@ -1,0 +1,79 @@
+/*
+	Test height-field films (ext_ProfileHeight, ext_NormalFromHeight,
+	ext_HeightPlane/Gaussian/FromFile) and ext_NormalFromSphere.
+	1) h = const: same cells as a flat layer, normal z.
+	2) tilted plane: exact normal, thickness measured along the normal.
+	3) Gaussian bump: analytic normal close to the one estimated from the
+	   voxelized geometry; height table gives the same film as the function.
+	4) spherical shell: radial normal close to the geometry estimate, and
+	   E_anis(m=z) = -Ku1 V <cos²θ> = -Ku1 V/3.
+*/
+
+SetGridSize(64, 64, 32)
+SetCellSize(1e-9, 1e-9, 1e-9)
+Msat  = 400e3
+Aex   = 10e-12
+Ku1   = 1e6
+EnableDemag = false
+ext_AnisUAlongNormal = true
+Vbox := 64e-9 * 64e-9 * 32e-9
+
+// ext_normal averages over the whole box: divide by the magnetic fraction geom.Average()
+
+// 1) flat
+h := ext_HeightPlane(0, 0, 0)
+SetGeom(ZRange(-2e-9, 2e-9))
+Vflat := geom.Average()
+SetGeom(ext_ProfileHeight(h, 4e-9))
+expect("flat: volume", geom.Average(), Vflat, 1e-9)
+ext_NormalFromHeight(h)
+expect("flat: <nz>", ext_normal.Average()[2]/geom.Average(), 1, 1e-6)
+m = uniform(0, 0, 1)
+expect("flat: E/(-KV)", E_anis.Get()/(-1e6*Vflat*Vbox), 1, 1e-6)
+
+// 2) tilted plane z = 0.4 x (stays inside the box)
+h = ext_HeightPlane(0, 0.4, 0)
+SetGeom(ext_ProfileHeight(h, 4e-9))
+V := geom.Average()
+ext_NormalFromHeight(h)
+expect("tilted: <nx>", ext_normal.Average()[0]/V, -0.4/sqrt(1.16), 1e-6)
+expect("tilted: <nz>", ext_normal.Average()[2]/V, 1/sqrt(1.16), 1e-6)
+// film of normal thickness t: vertical thickness t*sqrt(1+s²)
+expect("tilted: volume / normal-thickness slab", V/(4e-9*sqrt(1.16)/32e-9), 1, 0.03)
+m = ext_NormalConfig()
+expect("tilted: m along n, E/(-KV)", E_anis.Get()/(-1e6*V*Vbox), 1, 1e-5)
+
+// 3) Gaussian bump h0 = 8 nm, w = 6 nm, on top of a tilt (Add)
+h = ext_HeightGaussian(8e-9, 6e-9, 0, 0)
+SetGeom(ext_ProfileHeight(h, 4e-9))
+Vg := geom.Average()
+m = uniform(1, 0.5, 0.7)
+ext_NormalFromHeight(h)
+Eh := E_anis.Get()
+ext_NormalFromGeom(2e-9)
+Eg := E_anis.Get()
+print("bump E_anis analytic:", Eh, "geometry:", Eg)
+expect("bump: geometry/analytic normal", Eg/Eh, 1, 2e-3)
+
+hf := ext_HeightFromFile("testdata/height_gaussian.txt")
+SetGeom(ext_ProfileHeight(hf, 4e-9))
+expect("bump from table: volume", geom.Average(), Vg, 2e-4)
+ext_NormalFromHeight(hf)
+expect("bump from table: E_anis", E_anis.Get()/Eh, 1, 1e-3)
+
+h2 := ext_HeightPlane(0, 0.2, 0).Add(h)
+SetGeom(ext_ProfileHeight(h2, 4e-9))
+ext_NormalFromHeight(h2)
+expect("bump + tilt: <nx>", ext_normal.Average()[0]/geom.Average(), -0.2/sqrt(1.04), 0.02)
+
+// 4) spherical shell, radii 10 and 14 nm
+SetGeom(Ellipsoid(28e-9, 28e-9, 28e-9).Sub(Ellipsoid(20e-9, 20e-9, 20e-9)))
+Vs := geom.Average()
+ext_NormalFromSphere(0, 0, 0)
+m = uniform(0, 0, 1)
+expect("sphere: m=z, E/(-KV) = <cos²θ>", E_anis.Get()/(-1e6*Vs*Vbox), 1./3, 1e-3)
+m = uniform(1, 0.5, 0.7)
+Es := E_anis.Get()
+ext_NormalFromGeom(2e-9)
+print("sphere E_anis radial:", Es, "geometry:", E_anis.Get())
+expect("sphere: geometry/radial normal", E_anis.Get()/Es, 1, 1e-3)

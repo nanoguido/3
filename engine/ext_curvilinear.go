@@ -35,7 +35,9 @@ var (
 func init() {
 	DeclFunc("ext_ProfileTube", ext_ProfileTube, "Tube around the z axis with radius profile R(z) read from a text file "+
 		"with two columns z, R (meter, z increasing), interpolated with a natural cubic spline: "+
-		"R(z)-thickness <= sqrt(x²+y²) <= R(z) for z inside the profile range. The thickness is measured radially.")
+		"R(z)-thickness <= sqrt(x²+y²) <= R(z) for z inside the profile range. The thickness is measured radially, "+
+		"so where the surface is steep (|R'(z)| >> 1, e.g. near the poles of a sphere) the film is thinner along the normal: "+
+		"use ext_ProfileHeight or Ellipsoid shells with ext_NormalFromSphere there.")
 	DeclFunc("ext_NormalFromProfile", ext_NormalFromProfile, "Sets ext_normal normal to the surfaces "+
 		"sqrt(x²+y²) = R(z)+const, with R(z) read from a text file as in ext_ProfileTube")
 	DeclFunc("ext_NormalFromGeom", ext_NormalFromGeom, "Sets ext_normal normal to the surface of the current "+
@@ -74,6 +76,7 @@ func setNormal(n *data.Slice, desc string) {
 	}
 	data.Copy(normal, n)
 	cuda.Normalize(normal, nil)
+	invalidateStaircase()
 	normalDesc = desc
 	LogOut("ext_normal:", desc)
 }
@@ -84,6 +87,7 @@ func removeNormal() {
 		LogErr("mesh changed, removing ext_normal (", normalDesc, "), set it again")
 		normal.Free()
 		normal = nil
+		invalidateStaircase()
 	}
 }
 
