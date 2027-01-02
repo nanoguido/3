@@ -52,6 +52,16 @@ func AddExchangeField(dst *data.Slice) {
 	bulk := !Dbulk.isZero()
 	ms := Msat.MSlice()
 	defer ms.Recycle()
+	if StaircaseCorrection {
+		staircaseCheck(inter, bulk)
+		if inter {
+			Refer("mulkers2017")
+			cuda.AddDMICurvilinearStaircase(dst, M.Buffer(), normalGpu("ext_DindAlongNormal"), staircaseWeights(), lex2.Gpu(), din2.Gpu(), ms, regions.Gpu(), M.Mesh())
+		} else {
+			cuda.AddExchangeStaircase(dst, M.Buffer(), staircaseWeights(), lex2.Gpu(), ms, regions.Gpu(), M.Mesh())
+		}
+		return
+	}
 	switch {
 	case !inter && !bulk:
 		cuda.AddExchange(dst, M.Buffer(), lex2.Gpu(), ms, regions.Gpu(), M.Mesh())

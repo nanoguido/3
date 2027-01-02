@@ -76,6 +76,7 @@ func setNormal(n *data.Slice, desc string) {
 	}
 	data.Copy(normal, n)
 	cuda.Normalize(normal, nil)
+	invalidateStaircase()
 	normalDesc = desc
 	LogOut("ext_normal:", desc)
 }
@@ -86,6 +87,7 @@ func removeNormal() {
 		LogErr("mesh changed, removing ext_normal (", normalDesc, "), set it again")
 		normal.Free()
 		normal = nil
+		invalidateStaircase()
 	}
 }
 
